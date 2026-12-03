@@ -31,6 +31,7 @@ use reqwest::Client;
 const UPDATE_SECONDS: &str = "UPDATE_SECONDS";
 const SAVE_TO_DISK: &str = "SAVE_TO_DISK";
 const ENABLE_HISTORY: &str = "ENABLE_HISTORY";
+const ENABLE_COMPRESSION: &str = "ENABLE_COMPRESSION";
 const OVERWRITES: &str = "OVERWRITES";
 const WEBHOOK_URL: &str = "WEBHOOK_URL";
 const PORT: &str = "PORT";
@@ -46,6 +47,7 @@ pub struct Conf {
     pub update_seconds: u64,
     pub save_to_disk: bool,
     pub enable_history: bool,
+    pub enable_compression: bool,
 }
 
 impl Conf {
@@ -56,6 +58,7 @@ impl Conf {
         let update_seconds =
             env::var(UPDATE_SECONDS).map_or(60, |f| f.parse().expect("Invalid number for update_seconds"));
         let enable_history = env::var(ENABLE_HISTORY).unwrap_or_else(|_| "0".to_owned());
+        let enable_compression = env::var(ENABLE_COMPRESSION).unwrap_or_else(|_| "0".to_owned());
         Self {
             webhook_url: env::var(WEBHOOK_URL).ok(),
             overwrites: Conf::get_overwrites(),
@@ -63,6 +66,7 @@ impl Conf {
             port: port.parse().expect("Invalid port"),
             save_to_disk: save_to_disk != "0",
             enable_history: enable_history != "0",
+            enable_compression: enable_compression != "0",
             update_seconds,
         }
     }
@@ -170,6 +174,8 @@ pub static HTTP_CLIENT: Lazy<Client> = Lazy::new(|| {
     Client::builder()
         .user_agent(UA)
         .danger_accept_invalid_certs(true)
+        .gzip(CONFIG.enable_compression)
+        .brotli(CONFIG.enable_compression)
         .build()
         .unwrap()
 });

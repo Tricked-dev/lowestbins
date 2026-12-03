@@ -131,6 +131,7 @@ UPDATE_SECONDS # The amount of seconds to wait before updating the lowestbins
 WEBHOOK_URL # The webhook url used for reporting the requests (discord/discord compatible)
 RUST_LOG # The log level lowestbins=debug recommended
 ENABLE_HISTORY # set to 1 to enable historical price tracking (default: 0)
+ENABLE_COMPRESSION # set to 1 to request gzip/brotli compressed responses from the hypixel api (default: 0)
 ```
 
 ## Features
