@@ -4,14 +4,15 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    paths:
-      - "**.rs"
-      - "**.toml"
-      - "**.yml"
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
 
 env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: "--cfg reqwest_unstable"
+
+permissions:
+  contents: write
+  packages: write
 
 jobs:
   build:
@@ -42,7 +43,7 @@ jobs:
           registry: ghcr.io
           image: "lowestbins"
           dockerfile: Dockerfile.prebuild
-          tags: latest
+          tags: ${{ github.ref_type == 'tag' && format('latest,{0}', github.ref_name) || 'nightly' }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
@@ -51,3 +52,11 @@ jobs:
           name: lowestbins
           path: ./lowestbins
           if-no-files-found: error
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./lowestbins
+          generate_release_notes: true
+          fail_on_unmatched_files: true
